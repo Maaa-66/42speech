@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DET Speaking Practice</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0f0f13;--surface:#18181f;--surface2:#22222c;--border:#2e2e3a;--accent:#6ee7b7;--accent2:#818cf8;--warn:#fbbf24;--danger:#f87171;--text:#e8e8f0;--muted:#6b6b80;--active-bg:#1a2e26;--active-border:#6ee7b7}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+  #calibOverlay{position:fixed;inset:0;z-index:200;background:rgba(10,10,14,0.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px}
+  #calibOverlay h2{font-family:'DM Serif Display',serif;font-size:1.8rem;color:var(--accent)}
+  #calibOverlay p{color:var(--muted);font-size:0.88rem;text-align:center;max-width:480px;line-height:1.65}
+  #calibProgress{font-size:1.05rem;color:var(--warn);font-weight:600}
+  #calibTopicName{font-size:1.25rem;color:var(--text);font-weight:600}
+  #calibTime{font-size:2.8rem;font-family:'DM Serif Display',serif;color:var(--accent2);letter-spacing:0.05em;transition:color 0.2s}
+  .calib-btn-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  header{position:sticky;top:0;z-index:100;background:rgba(15,15,19,0.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:14px 20px 12px}
+  .header-top{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+  .header-top h1{font-family:'DM Serif Display',serif;font-size:1.3rem;color:var(--accent);flex:1}
+  .status-pill{font-size:0.68rem;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;padding:4px 10px;border-radius:20px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);transition:all 0.3s}
+  .status-pill.playing{background:rgba(110,231,183,0.12);border-color:var(--accent);color:var(--accent)}
+  .audio-bar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  #audioSeek{flex:1;height:4px;-webkit-appearance:none;background:var(--border);border-radius:2px;outline:none;cursor:pointer}
+  #audioSeek::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--accent);cursor:pointer}
+  #timeDisplay{font-size:0.7rem;color:var(--muted);min-width:84px;text-align:right;white-space:nowrap}
+  .controls{display:flex;flex-direction:column;gap:8px}
+  .ctrl-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .ctrl-label{font-size:0.67rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);min-width:44px}
+  button{font-family:'DM Sans',sans-serif;font-size:0.79rem;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--text);padding:6px 13px;border-radius:8px;transition:all 0.15s;white-space:nowrap}
+  button:hover{background:var(--border)}
+  button:active{transform:scale(0.97)}
+  .btn-primary{background:var(--accent);color:#0a1a13;border-color:var(--accent);font-weight:700}
+  .btn-primary:hover{filter:brightness(1.08);background:var(--accent)}
+  .btn-accent2{background:rgba(129,140,248,0.13);color:var(--accent2);border-color:var(--accent2)}
+  .btn-accent2:hover{background:rgba(129,140,248,0.22)}
+  .btn-warn{background:rgba(251,191,36,0.12);color:var(--warn);border-color:var(--warn)}
+  .btn-warn:hover{background:rgba(251,191,36,0.22)}
+  .btn-stop{background:rgba(248,113,113,0.1);color:var(--danger);border-color:rgba(248,113,113,0.4)}
+  .btn-stop:hover{background:rgba(248,113,113,0.2)}
+  .btn-on{background:rgba(110,231,183,0.15)!important;border-color:var(--accent)!important;color:var(--accent)!important}
+  select{font-family:'DM Sans',sans-serif;font-size:0.79rem;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer;outline:none;max-width:200px}
+  select:focus{border-color:var(--accent2)}
+  input[type=range]{-webkit-appearance:none;width:72px;height:4px;background:var(--border);border-radius:2px;outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--accent);cursor:pointer}
+  .progress-wrap{height:2px;background:var(--border);margin-top:10px;border-radius:2px;overflow:hidden}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;transition:width 0.5s ease}
+  .topics-container{padding:20px;max-width:840px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+  .topic-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 20px;transition:all 0.3s;scroll-margin-top:230px}
+  .topic-card.active{background:var(--active-bg);border-color:var(--active-border);box-shadow:0 0 0 1px var(--active-border),0 4px 20px rgba(110,231,183,0.08)}
+  .topic-header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .topic-num{font-family:'DM Serif Display',serif;font-size:0.82rem;color:var(--muted);min-width:24px}
+  .topic-card.active .topic-num{color:var(--accent)}
+  .topic-title{font-size:0.9rem;font-weight:600;color:var(--text)}
+  .topic-card.active .topic-title{color:var(--accent)}
+  .play-one-btn{margin-left:auto;padding:3px 9px;font-size:0.7rem;border-radius:6px;opacity:0.4}
+  .topic-card:hover .play-one-btn{opacity:1}
+  .topic-card.active .play-one-btn{opacity:1;background:rgba(110,231,183,0.15);border-color:var(--accent);color:var(--accent)}
+  .topic-text{font-size:0.9rem;line-height:1.78;color:#c4c4d4}
+  footer{text-align:center;padding:28px 20px;color:var(--muted);font-size:0.72rem}
+  @media(max-width:600px){header{padding:10px 14px 10px}.topics-container{padding:14px;gap:8px}select{max-width:150px}#calibTime{font-size:2rem}}
+</style>
+</head>
+<body>
+
+<div id="calibOverlay">
+  <h2>🎯 タイムスタンプ設定</h2>
+  <p>音声を再生して、<strong>各トピックが始まる瞬間</strong>に「Mark」ボタン（またはスペースキー）を押してください。<br>全42回マークすると自動保存されます。一度設定するとブラウザに記憶されます。</p>
+  <div id="calibTime">0:00.0</div>
+  <div id="calibProgress">Topic 1 / 42 を待機中</div>
+  <div id="calibTopicName" style="color:var(--accent)">Hobby (Photography)</div>
+  <div class="calib-btn-row">
+    <button class="btn-primary" id="calibPlayBtn" onclick="calibPlay()">▶ 再生スタート</button>
+    <button class="btn-warn" id="calibMarkBtn" onclick="calibMark()" disabled>🏁 Mark (Space)</button>
+    <button onclick="calibUndo()">↩ 1つ戻す</button>
+  </div>
+  <div class="calib-btn-row">
+    <button onclick="calibSkip()">⚡ スキップ（均等分割で仮設定）</button>
+    <button onclick="calibLoad()">📂 保存済みを読み込む</button>
+  </div>
+  <p style="font-size:0.75rem;margin-top:4px;color:var(--muted)">「スキップ」→ 26.5分を42等分した仮タイムスタンプで即スタート。後でいつでも⚙ボタンから再設定可能。</p>
+</div>
+
+<header>
+  <div class="header-top">
+    <h1>🎤 DET Speaking Practice</h1>
+    <span class="status-pill" id="statusPill">Ready</span>
+  </div>
+  <div class="audio-bar">
+    <span style="font-size:0.7rem;color:var(--muted)">◀▶</span>
+    <input type="range" id="audioSeek" value="0" min="0" max="1590" step="0.5">
+    <span id="timeDisplay">0:00 / 0:00</span>
+  </div>
+  <div class="controls">
+    <div class="ctrl-row">
+      <span class="ctrl-label">All</span>
+      <button class="btn-primary" onclick="playRange(0,41)">▶ Play All</button>
+      <button class="btn-stop" onclick="stopPlay()">⏹ Stop</button>
+      <button id="btnRepeat" onclick="toggleRepeat()">🔁 Repeat: OFF</button>
+      <button class="btn-warn" onclick="showCalib()" style="margin-left:auto">⚙ 設定</button>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">Topic</span>
+      <select id="topicSelect"></select>
+      <button class="btn-accent2" onclick="playTopic()">▶ Play</button>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">Group</span>
+      <button onclick="prevGroup()">◀</button>
+      <select id="groupSelect"></select>
+      <button onclick="nextGroup()">▶</button>
+      <button class="btn-accent2" onclick="playGroup()">▶ Play 5</button>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">Speed</span>
+      <input type="range" id="speedRange" min="0.5" max="2" step="0.05" value="1">
+      <span id="speedLabel" style="font-size:0.74rem;color:var(--muted);min-width:32px">1.0×</span>
+    </div>
+  </div>
+  <div class="progress-wrap"><div class="progress-fill" id="progressBar"></div></div>
+</header>
+
+<audio id="audio" src="1_42speech.mp3" preload="auto"></audio>
+
+<div class="topics-container" id="topicsContainer"></div>
+<footer>42 Topics · 1_42speech.mp3 · DET Speaking Practice</footer>
+
+<script>
+const TOPICS=[
+  {id:1,title:"Hobby (Photography)",text:"I'm really into photography. I've been doing this for about five years now. What I love about it is that it helps me see the world differently. I notice small details like light and shadows that I never paid attention to before. Taking photos is also a great way to keep memories of special moments. It's both creative and relaxing for me."},
+  {id:2,title:"Education",text:"I believe that the main purpose of education is to teach people how to think for themselves. In today's world, information is everywhere, so it's more important to know how to evaluate it than just to memorize facts. Education should also help students become responsible members of society. When people can think critically, they can make better decisions in their lives."},
+  {id:3,title:"A Person Who Inspires You",text:"The person who inspires me most is my late father. What made him special was that he worked very hard but was always kind to everyone. He treated all people with respect, whether they were rich or poor. He taught me that success isn't just about your job - it's also about how you treat others. His example shows that you can be both hardworking and caring at the same time."},
+  {id:4,title:"Environmental Issue",text:"I'm concerned about air pollution, especially in big cities. This affects people's health and can cause breathing problems. We can help by using public transportation or riding bicycles instead of driving cars. Planting more trees in cities is also helpful. The government should make stricter rules for factories and invest more in clean energy. Both individuals and governments need to work together on this."},
+  {id:5,title:"Cultural Custom (New Year)",text:"One important tradition in my country is New Year's Day, or Oshougatsu. We celebrate by cleaning our houses before the new year and preparing special foods called osechi. Each dish has a special meaning - for example, black beans represent health. On New Year's Day, families gather to eat together and visit shrines. This custom is meaningful because it brings families together and gives us time to think about the past year and our hopes for the future."},
+  {id:6,title:"Favorite Holiday",text:"My favorite holiday is New Year's Day. What makes it special is that it's a time for both celebration and reflection. I enjoy going to my mother's house with my family because we can spend quality time together. It gives me a chance to think about what I did last year and set goals for the new year. The combination of family, traditional food, and looking forward to the future makes it my favorite holiday."},
+  {id:7,title:"Friendship",text:"Friendship is important to me because true friends give honest advice, even when it's hard to hear. They help me see things from different perspectives when I face problems. I can be myself around them without worrying about being judged. Good friends also support me when I'm going through difficult times and celebrate with me when things go well. Having people who truly understand you makes life much better."},
+  {id:8,title:"Public Transportation vs. Driving",text:"There are advantages and disadvantages to both options. On one hand, public transportation is cheaper and better for the environment. You don't have to pay for gas, parking, or car maintenance. On the other hand, cars give you more freedom. You can go anywhere at any time without waiting for buses or trains. The main benefit of driving is convenience, but the downside is the cost and environmental impact. I think the best choice depends on where you live and what you need."},
+  {id:9,title:"Favorite Weather",text:"I prefer sunny weather because it makes me feel positive and energetic. When it's sunny, I can go for walks, take photos outside, or just enjoy my morning coffee on the balcony. Sunny weather puts me in a good mood and helps me be more productive. I also feel more motivated to exercise and spend time outdoors. Of course, I appreciate other types of weather too, but nothing beats a clear, sunny day for me."},
+  {id:10,title:"Dream Travel Destination",text:"If I could travel anywhere, I would go to Italy. I've always wanted to try authentic Italian food in its home country - not just pizza, but regional dishes from different areas. What attracts me most is the combination of food, history, and beautiful architecture. I'd love to experience places like Rome and Florence, where you can see ancient buildings and world-famous art. Italian culture also seems to value enjoying life, which I find appealing."},
+  {id:11,title:"Favorite Technology",text:"The technology I use most is my smartphone. It has changed my life by making communication so much easier. I can stay in touch with friends and family through messages and video calls. It also allows me to access information instantly - I can look up anything I need to know in seconds. I can't imagine living without it now. However, I try to be careful not to spend too much time looking at the screen."},
+  {id:12,title:"Historical Figure (Helen Keller)",text:"I admire Helen Keller because she overcame incredible challenges. Despite losing both her sight and hearing as a young child, she learned to communicate and became a famous writer and speaker. Her story teaches us that our limitations don't define what we can achieve. With determination and the right support, people can accomplish amazing things. She also spent her life helping others with disabilities, which makes her even more inspiring."},
+  {id:13,title:"Impactful Movie (Toy Story)",text:"A movie that really affected me was Toy Story. It's an animated film, but it has deep messages about friendship and loyalty. The message I took from it was that true friendship means accepting others and putting their needs alongside your own. I was moved by how the characters support each other through difficult times. It made me realize that good relationships require effort and understanding. Even though it's a children's movie, I think adults can learn a lot from it too."},
+  {id:14,title:"Skill to Learn (Medicinal Cooking)",text:"I'd like to learn medicinal cooking, which means using food to support health. I'm interested in this because food affects our bodies in many ways. This skill would help me take better care of my family by preparing meals that are both delicious and healthy. It would allow me to understand which foods are good for different conditions - like what to eat when you have a cold or feel tired. I think this knowledge could really improve our daily lives."},
+  {id:15,title:"Challenging Situation",text:"One of the most difficult times was when I got seriously ill last year. I had to stay in bed for a long time, which gave me time to think about my life. It made me realize that I had some regrets about not studying harder when I was younger. I learned from this experience that we shouldn't wait to do important things. After that, I decided to start taking online courses. The illness was hard, but it helped me understand what really matters to me."},
+  {id:16,title:"Passion for Reading",text:"I'm passionate about reading books. Reading helps me learn new things and understand different perspectives. Through books, I can experience stories and ideas from around the world without leaving my home. I try to read a variety of genres - both fiction and non-fiction - to keep learning and growing. Fiction develops my imagination and empathy, while non-fiction teaches me practical knowledge. It's a hobby that never gets boring because there's always something new to discover."},
+  {id:17,title:"Work Experience Lesson",text:"Through my work experience, I learned that being punctual and polite is extremely important. At first, I thought these were just basic rules. But I realized that arriving on time shows respect for other people's time. Being polite creates a positive working environment and builds trust with colleagues. This has helped me in my career because people see me as reliable. I've noticed that workers with good manners often get more opportunities than those who don't, even if their skills are similar."},
+  {id:18,title:"Favorite Dish (Ramen)",text:"My favorite dish is ramen. It consists of noodles in a rich broth, usually with sliced pork, egg, and green onions. What makes it special is that the broth takes many hours to prepare - some restaurants cook it for over 12 hours. It reminds me of good times with friends after school or work, sitting in a warm restaurant on a cold day. The taste is comforting, and each region of Japan has its own style. For me, ramen is not just food - it's connected to happy memories."},
+  {id:19,title:"Inspiring Book/Movie (Harry Potter)",text:"Harry Potter has influenced me greatly. The main lesson I took from it was that courage doesn't mean you're not afraid - it means doing the right thing even when you are scared. The characters in the story often feel fear, but they choose to act anyway. It showed me that everyone can be brave in their own way. I apply this to my own life by trying to face difficult situations instead of avoiding them. This series taught me that our choices matter more than our abilities."},
+  {id:20,title:"Difficult Decision (University)",text:"One of the hardest decisions I made was choosing my university major. I had to consider many things: what I'm interested in, job opportunities, and my future career. I was torn between following my passion and choosing something practical. In the end, I tried to find a balance between both. Looking back, I think the most important thing is to make a decision and commit to it fully. No choice is perfect, but we can make any path work if we put in the effort."},
+  {id:21,title:"Learning Languages",text:"Learning a new language is valuable because it opens doors to new cultures and opportunities. When you learn a language, you can better understand how people from that culture think and live. This builds empathy and breaks down barriers between people. In addition, it helps you in your career - many companies need employees who can speak multiple languages. English, in particular, connects people from almost every country. Learning languages also keeps your brain active and improves your memory. It's challenging, but the benefits are worth the effort."},
+  {id:22,title:"Personal Skill (Cooking)",text:"A skill I'm proud of is cooking. I developed this skill by practicing every day and learning from my mistakes. At first, I just followed recipes, but now I can adjust dishes based on what ingredients I have. I use it daily to prepare healthy meals for my family. It benefits my life by saving money compared to eating out and by giving me control over what we eat. Cooking has become more than just a necessity - it's a way to show care for the people I love and to express creativity."},
+  {id:23,title:"Favorite Place (Lake Kawaguchi)",text:"My favorite place to visit is Lake Kawaguchi, near Mount Fuji. What I love about it is the incredible view of the mountain reflected in the lake. It's beautiful because the scenery changes with each season - cherry blossoms in spring, colorful leaves in autumn. Going there helps me relax and forget about the stress of daily life. The peaceful atmosphere is very different from the busy city. Walking by the lake and enjoying nature reminds me of what's truly important and gives me energy to face my regular routine again."},
+  {id:24,title:"Technology in Society",text:"Technology has both benefits and drawbacks. On the positive side, it has made communication easier than ever. We can talk to anyone in the world instantly and access information about almost anything. However, we should be careful about privacy and spending too much time on screens. Many people now have less face-to-face interaction than before, which can affect relationships. The key is to use technology wisely - taking advantage of its benefits while maintaining real human connections and protecting our personal information."},
+  {id:25,title:"Environmental Conservation",text:"We need to protect the environment for future generations. Simple actions like reducing plastic use and saving water can make a difference. For example, we can bring our own bags when shopping and turn off the tap while brushing our teeth. Both individuals and governments must take responsibility - people should change their habits, and governments should create laws to protect nature. Future generations will benefit if we start taking action now. It's not too late, but we need to act quickly and consistently."},
+  {id:26,title:"Meeting a Historical Figure (Einstein)",text:"If I could meet anyone from history, I would choose Albert Einstein. I'm curious about how he came up with his revolutionary ideas. I would ask him about his thinking process - how he used imagination together with math and science. I think I could learn a lot from talking to him about creativity and not being afraid to question common beliefs. He also had interesting views on education and life in general. It would be amazing to understand how such a brilliant mind worked."},
+  {id:27,title:"Personal Achievement (Morning Reading)",text:"An achievement I'm proud of is building a habit of waking up at 4 AM to read English books. It was difficult at first because I'm not naturally a morning person. I succeeded by making some changes to my routine - going to bed earlier and preparing my books the night before. Now it feels natural, and I've improved my English a lot. This taught me that building good habits takes time and requires removing obstacles. You can't just rely on motivation - you need a good system."},
+  {id:28,title:"Adapting to New Environment",text:"When I moved to a new city, I found it challenging because I didn't know anyone there. At first, I felt lonely and homesick. Everything was unfamiliar, from the streets to the local customs. To adapt, I started talking to my neighbors and joining local groups based on my interests. Slowly, I made friends and the city began to feel like home. This experience taught me that adapting to new situations requires effort - you have to step out of your comfort zone and actively try to connect with people."},
+  {id:29,title:"Childhood Memory (Beach)",text:"One of my happiest childhood memories is a family trip to the beach. I remember the feeling of warm sand under my feet vividly. We built sandcastles, played in the waves, and had a picnic together. What made it special was not any exciting activity, but simply being together as a family without any rush or worry. When I think about it now, I realize that the best memories aren't about expensive trips or fancy things - they're about spending quality time with people you love."},
+  {id:30,title:"Fascinating Animal (Dolphins)",text:"An animal that fascinates me is the dolphin. What's amazing about them is their intelligence and social behavior. They are known for living in groups called pods, where they work together and care for each other. Scientists have found that dolphins can recognize themselves in mirrors, which shows they have self-awareness. They also seem to have their own names for each other. Dolphins can solve problems and even appear to play for fun, not just to learn. Their intelligence makes them one of the most interesting animals in the world."},
+  {id:31,title:"Daily Routine",text:"My typical day starts early - I wake up at 5 AM to have some quiet time before work. I use this time for personal goals like reading or studying. Then I work from 9 to 5, trying to stay focused and productive. After work, I usually do some household tasks and prepare dinner. I try to balance work responsibilities with personal growth activities. Before bed, I like to watch educational videos on YouTube. It's a relaxing way to end the day while still learning something new."},
+  {id:32,title:"Historical Event (Internet)",text:"One of the most important events in history is the creation of the Internet. It changed society by connecting people all over the world instantly. Before the Internet, people had to go to libraries for information or wait days for letters to arrive. Today, we can find almost any information in seconds and communicate with anyone anywhere. It has transformed business, education, and how we maintain relationships. Of course, it also brought new problems like privacy concerns, but overall, the Internet has made knowledge more accessible to everyone."},
+  {id:33,title:"School Memory (First Day)",text:"I clearly remember my first day of elementary school. I was nervous because everything was new - the building, the teachers, and all the other children. I didn't know anyone, and I worried about whether I would make friends. What helped me was meeting another nervous student. We were both shy, but somehow that made it easier to talk to each other. We became good friends that day. Looking back, this experience taught me that showing my true feelings can actually help me connect with others who feel the same way."},
+  {id:34,title:"Favorite Music Genre",text:"My favorite type of music is pop. It makes me feel happy and energetic. The catchy melodies and strong beats always lift my mood. I enjoy listening to it when I'm exercising or doing housework - it makes tasks feel easier and more enjoyable. Music has the power to change how we feel instantly. While I appreciate other genres too, pop music is what I turn to most often. It doesn't require deep concentration to enjoy, which makes it perfect for everyday activities."},
+  {id:35,title:"Technology Impact (Computer)",text:"The technology that has impacted me most is my computer. I use it for work, learning, and entertainment. It has made accessing information much easier - I can watch tutorial videos, take online courses, and research any topic I'm curious about. Without it, I couldn't do my job effectively or continue my education in the way I do now. The computer has become like a window to the world, connecting me to knowledge and people everywhere. It's amazing how one device can serve so many purposes."},
+  {id:36,title:"Memorable Dining Experience",text:"A memorable eating experience I had was trying rabbit for the first time in France. I was hesitant at first because in my culture, rabbits are seen more as pets than food. But I decided to try it as part of experiencing French culture. After trying it, I realized it actually tasted quite good - similar to chicken but more tender. This taught me to be more open-minded about food from different cultures. What seems strange to us might be completely normal somewhere else. Traveling and trying new things helps us understand this."},
+  {id:37,title:"Importance of Communication",text:"Communication is essential because it's how we share ideas, solve problems, and build relationships. Technology has made it easier to stay in touch with people far away through messages and video calls. However, we should remember that face-to-face conversation is still very important. When we meet in person, we can see facial expressions and body language, which helps us understand each other better. Good communication requires both speaking clearly and listening carefully. In today's world, we need to balance online and in-person communication."},
+  {id:38,title:"School Memory (Friends)",text:"A school memory I treasure is spending time with friends after class. We spent time singing karaoke and walking along the river, talking about our dreams and worries. What made it memorable was the feeling of freedom and connection - we could be ourselves completely without any judgment. We laughed, shared secrets, and supported each other. These moments remind me that simple times with good friends are often the happiest. Now that I'm older and busier, I appreciate those carefree days even more."},
+  {id:39,title:"Inspiring Book (The Little Prince)",text:"A book that changed my perspective is The Little Prince. Although it's written for children, its messages are very deep. The most important message is that what really matters in life is invisible - things like love, friendship, and the time we invest in relationships. It taught me that a relationship becomes special not because of what someone is, but because of the care and attention we give to them. I often think about this when I'm too focused on work or material things. The book reminds me to treasure the people in my life."},
+  {id:40,title:"Influential Teacher",text:"A person who influenced me greatly is one of my teachers. He encouraged me to never give up on my dreams, especially when I was going through a hard time. What I learned from him was that our current situation doesn't determine our future - we can always grow and improve with effort. He believed in me even when I didn't believe in myself. Thanks to him, I developed confidence and learned the importance of perseverance. His support taught me how much a single person's encouragement can change someone's life."},
+  {id:41,title:"Rainy Day Activities",text:"On rainy days, I usually stay home and enjoy indoor activities. I like to read books, watch movies, or cook something special. It's also a good time to study English because it's quiet and I can concentrate well. Sometimes I organize my room or do household chores that I've been putting off. I think most people probably do similar things - watching TV, browsing the internet, or playing games. Some people might use the time to catch up on sleep. Rainy days can actually be relaxing because they give us a reason to slow down and take it easy. I believe many people secretly enjoy staying home on rainy days, even though they complain about the weather."},
+  {id:42,title:"Volunteer Activities",text:"I think volunteer activities are very important for society. Through volunteering, we can help people in need and make our communities better. For example, we can clean up parks or assist elderly people with daily tasks. Volunteering also benefits the volunteers themselves - it gives us a sense of purpose and helps us develop new skills like communication and teamwork. In my case, I work at a care facility, so I understand how meaningful it is to support others. I believe more people should try volunteering because it teaches us empathy and reminds us that small actions can make a big difference in someone's life."},
+];
+
+const TOTAL_DURATION=1590.9;
+const LS_KEY='det_ts_v2';
+const audio=document.getElementById('audio');
+let timestamps=null,repeatOn=false,currentTopic=-1,playEndIdx=-1;
+
+// Build UI
+const container=document.getElementById('topicsContainer');
+const topicSelect=document.getElementById('topicSelect');
+const groupSelect=document.getElementById('groupSelect');
+TOPICS.forEach((t,i)=>{
+  const card=document.createElement('div');
+  card.className='topic-card'; card.id=`card-${i}`;
+  card.innerHTML=`<div class="topic-header"><span class="topic-num">${t.id}.</span><span class="topic-title">${t.title}</span><button class="play-one-btn" onclick="playSingle(${i})">▶ Play</button></div><div class="topic-text">${t.text}</div>`;
+  container.appendChild(card);
+  const opt=document.createElement('option'); opt.value=i; opt.textContent=`${t.id}. ${t.title}`; topicSelect.appendChild(opt);
+});
+for(let g=0;g<Math.ceil(TOPICS.length/5);g++){
+  const s=g*5+1,e=Math.min((g+1)*5,TOPICS.length);
+  const opt=document.createElement('option'); opt.value=g; opt.textContent=`Topics ${s}–${e}`; groupSelect.appendChild(opt);
+}
+
+// Audio events
+audio.addEventListener('timeupdate',()=>{
+  const t=audio.currentTime,d=audio.duration||TOTAL_DURATION;
+  const seek=document.getElementById('audioSeek'); seek.max=d; seek.value=t;
+  document.getElementById('timeDisplay').textContent=`${fmt(t)} / ${fmt(d)}`;
+  if(timestamps) updateActive(t);
+});
+audio.addEventListener('ended',()=>{
+  if(repeatOn&&currentTopic>=0){seekTo(currentTopic);audio.play();}
+  else{setStatus('Ready');setActive(-1);}
+});
+document.getElementById('audioSeek').addEventListener('input',e=>{audio.currentTime=parseFloat(e.target.value);});
+document.getElementById('speedRange').addEventListener('input',e=>{
+  audio.playbackRate=parseFloat(e.target.value);
+  document.getElementById('speedLabel').textContent=parseFloat(e.target.value).toFixed(2).replace(/\.?0+$/,'')+'×';
+});
+
+function fmt(s){const m=Math.floor(s/60),sec=Math.floor(s%60);return`${m}:${sec.toString().padStart(2,'0')}`;}
+
+function updateActive(t){
+  if(!timestamps)return;
+  let found=0;
+  for(let i=timestamps.length-1;i>=0;i--){if(t>=timestamps[i]){found=i;break;}}
+  if(playEndIdx>=0){
+    const endT=playEndIdx+1<timestamps.length?timestamps[playEndIdx+1]:TOTAL_DURATION;
+    if(t>=endT-0.3){
+      if(repeatOn){seekTo(currentTopic);audio.play();}
+      else{audio.pause();setStatus('Ready');setActive(-1);}
+      return;
+    }
+  }
+  if(found!==currentTopic)setActive(found);
+  document.getElementById('progressBar').style.width=((currentTopic/(TOPICS.length-1))*100).toFixed(1)+'%';
+}
+
+function setActive(idx){
+  document.querySelectorAll('.topic-card').forEach(c=>c.classList.remove('active'));
+  currentTopic=idx;
+  if(idx<0)return;
+  const card=document.getElementById(`card-${idx}`);
+  if(card){card.classList.add('active');card.scrollIntoView({behavior:'smooth',block:'center'});}
+  setStatus(`Topic ${idx+1}: ${TOPICS[idx].title}`,true);
+}
+function setStatus(t,p=false){const el=document.getElementById('statusPill');el.textContent=t;el.className='status-pill'+(p?' playing':'');}
+function seekTo(i){if(timestamps)audio.currentTime=timestamps[i];}
+
+function playRange(s,e){
+  if(!timestamps){alert('先に⚙ボタンでタイムスタンプを設定してください');return;}
+  playEndIdx=e; seekTo(s);
+  audio.playbackRate=parseFloat(document.getElementById('speedRange').value);
+  audio.play(); setActive(s);
+}
+function playSingle(i){topicSelect.value=i;playRange(i,i);}
+function playTopic(){playSingle(parseInt(topicSelect.value));}
+function playGroup(){const g=parseInt(groupSelect.value);playRange(g*5,Math.min(g*5+4,TOPICS.length-1));}
+function stopPlay(){audio.pause();playEndIdx=-1;setActive(-1);setStatus('Ready');document.getElementById('progressBar').style.width='0%';}
+function toggleRepeat(){repeatOn=!repeatOn;const b=document.getElementById('btnRepeat');b.textContent=repeatOn?'🔁 Repeat: ON':'🔁 Repeat: OFF';b.className=repeatOn?'btn-on':'';}
+function prevGroup(){const s=document.getElementById('groupSelect');if(s.selectedIndex>0)s.selectedIndex--;}
+function nextGroup(){const s=document.getElementById('groupSelect');if(s.selectedIndex<s.options.length-1)s.selectedIndex++;}
+
+// CALIBRATION
+let calibTs=[],calibIdx=0,calibTimer=null;
+
+function showCalib(){
+  calibTs=[];calibIdx=0;
+  document.getElementById('calibOverlay').style.display='flex';
+  document.getElementById('calibMarkBtn').disabled=true;
+  document.getElementById('calibPlayBtn').textContent='▶ 再生スタート';
+  updateCalibUI(); audio.pause(); audio.currentTime=0;
+}
+function calibPlay(){
+  audio.playbackRate=1; audio.play();
+  document.getElementById('calibMarkBtn').disabled=false;
+  document.getElementById('calibPlayBtn').textContent='▶ 再生中...';
+  if(!calibTimer)calibTimer=setInterval(()=>{
+    const t=audio.currentTime,m=Math.floor(t/60),s=Math.floor(t%60),ms=Math.floor((t%1)*10);
+    document.getElementById('calibTime').textContent=`${m}:${s.toString().padStart(2,'0')}.${ms}`;
+  },80);
+}
+function updateCalibUI(){
+  if(calibIdx<42){
+    document.getElementById('calibProgress').textContent=`Topic ${calibIdx+1} / 42`;
+    document.getElementById('calibTopicName').textContent=TOPICS[calibIdx].title;
+  }else finishCalib();
+}
+function calibMark(){
+  if(calibIdx>=42)return;
+  calibTs.push(parseFloat(audio.currentTime.toFixed(2)));
+  calibIdx++; updateCalibUI();
+  const el=document.getElementById('calibTime');
+  el.style.color='var(--accent)'; setTimeout(()=>el.style.color='var(--accent2)',250);
+}
+function calibUndo(){if(calibIdx>0){calibTs.pop();calibIdx--;updateCalibUI();}}
+function calibSkip(){timestamps=Array.from({length:42},(_,i)=>+(i*TOTAL_DURATION/42).toFixed(2));saveTS();closeCalib();alert('均等分割タイムスタンプを設定しました！');}
+function calibLoad(){const s=loadTS();if(s){timestamps=s;closeCalib();}else alert('保存済みデータが見つかりません');}
+function finishCalib(){
+  clearInterval(calibTimer);calibTimer=null;audio.pause();
+  timestamps=[...calibTs];saveTS();
+  document.getElementById('calibProgress').textContent='✅ 完了！保存しました';
+  document.getElementById('calibTopicName').textContent='全42トピック設定完了';
+  document.getElementById('calibMarkBtn').disabled=true;
+  setTimeout(closeCalib,2000);
+}
+function closeCalib(){clearInterval(calibTimer);calibTimer=null;document.getElementById('calibOverlay').style.display='none';audio.pause();audio.currentTime=0;}
+function saveTS(){localStorage.setItem(LS_KEY,JSON.stringify(timestamps));}
+function loadTS(){try{const s=localStorage.getItem(LS_KEY);return s?JSON.parse(s):null;}catch(e){return null;}}
+
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('calibOverlay').style.display!=='none'&&e.code==='Space'){e.preventDefault();calibMark();}
+});
+
+// Init
+timestamps=loadTS();
+document.getElementById('calibOverlay').style.display=timestamps?'none':'flex';
+</script>
+</body>
+</html>
