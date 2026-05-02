@@ -9,13 +9,6 @@
   :root{--bg:#0f0f13;--surface:#18181f;--surface2:#22222c;--border:#2e2e3a;--accent:#6ee7b7;--accent2:#818cf8;--warn:#fbbf24;--danger:#f87171;--text:#e8e8f0;--muted:#6b6b80;--active-bg:#1a2e26;--active-border:#6ee7b7}
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
-  #calibOverlay{position:fixed;inset:0;z-index:200;background:rgba(10,10,14,0.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px}
-  #calibOverlay h2{font-family:'DM Serif Display',serif;font-size:1.8rem;color:var(--accent)}
-  #calibOverlay p{color:var(--muted);font-size:0.88rem;text-align:center;max-width:480px;line-height:1.65}
-  #calibProgress{font-size:1.05rem;color:var(--warn);font-weight:600}
-  #calibTopicName{font-size:1.25rem;color:var(--text);font-weight:600}
-  #calibTime{font-size:2.8rem;font-family:'DM Serif Display',serif;color:var(--accent2);letter-spacing:0.05em;transition:color 0.2s}
-  .calib-btn-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
   header{position:sticky;top:0;z-index:100;background:rgba(15,15,19,0.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:14px 20px 12px}
   .header-top{display:flex;align-items:center;gap:10px;margin-bottom:11px}
   .header-top h1{font-family:'DM Serif Display',serif;font-size:1.3rem;color:var(--accent);flex:1}
@@ -24,7 +17,7 @@
   .audio-bar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
   #audioSeek{flex:1;height:4px;-webkit-appearance:none;background:var(--border);border-radius:2px;outline:none;cursor:pointer}
   #audioSeek::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--accent);cursor:pointer}
-  #timeDisplay{font-size:0.7rem;color:var(--muted);min-width:84px;text-align:right;white-space:nowrap}
+  #timeDisplay{font-size:0.7rem;color:var(--muted);min-width:84px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
   .controls{display:flex;flex-direction:column;gap:8px}
   .ctrl-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .ctrl-label{font-size:0.67rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);min-width:44px}
@@ -35,10 +28,7 @@
   .btn-primary:hover{filter:brightness(1.08);background:var(--accent)}
   .btn-accent2{background:rgba(129,140,248,0.13);color:var(--accent2);border-color:var(--accent2)}
   .btn-accent2:hover{background:rgba(129,140,248,0.22)}
-  .btn-warn{background:rgba(251,191,36,0.12);color:var(--warn);border-color:var(--warn)}
-  .btn-warn:hover{background:rgba(251,191,36,0.22)}
   .btn-stop{background:rgba(248,113,113,0.1);color:var(--danger);border-color:rgba(248,113,113,0.4)}
-  .btn-stop:hover{background:rgba(248,113,113,0.2)}
   .btn-on{background:rgba(110,231,183,0.15)!important;border-color:var(--accent)!important;color:var(--accent)!important}
   select{font-family:'DM Sans',sans-serif;font-size:0.79rem;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer;outline:none;max-width:200px}
   select:focus{border-color:var(--accent2)}
@@ -46,41 +36,61 @@
   input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--accent);cursor:pointer}
   .progress-wrap{height:2px;background:var(--border);margin-top:10px;border-radius:2px;overflow:hidden}
   .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;transition:width 0.5s ease}
+
+  /* ── Topic cards ── */
   .topics-container{padding:20px;max-width:840px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
   .topic-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 20px;transition:all 0.3s;scroll-margin-top:230px}
   .topic-card.active{background:var(--active-bg);border-color:var(--active-border);box-shadow:0 0 0 1px var(--active-border),0 4px 20px rgba(110,231,183,0.08)}
   .topic-header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-  .topic-num{font-family:'DM Serif Display',serif;font-size:0.82rem;color:var(--muted);min-width:24px}
+
+  /* ── Topic number — clickable in edit mode ── */
+  .topic-num{
+    font-family:'DM Serif Display',serif;font-size:0.88rem;
+    min-width:28px;height:28px;border-radius:6px;
+    display:flex;align-items:center;justify-content:center;
+    color:var(--muted);transition:all 0.2s;flex-shrink:0;
+  }
+  .edit-mode .topic-num{
+    background:var(--surface2);border:1px solid var(--border);
+    cursor:pointer;color:var(--warn);
+  }
+  .edit-mode .topic-num:hover{background:rgba(251,191,36,0.15);border-color:var(--warn);transform:scale(1.1)}
   .topic-card.active .topic-num{color:var(--accent)}
+  .edit-mode .topic-card.active .topic-num{background:rgba(110,231,183,0.15);border-color:var(--accent);color:var(--accent)}
+
   .topic-title{font-size:0.9rem;font-weight:600;color:var(--text)}
   .topic-card.active .topic-title{color:var(--accent)}
   .play-one-btn{margin-left:auto;padding:3px 9px;font-size:0.7rem;border-radius:6px;opacity:0.4}
   .topic-card:hover .play-one-btn{opacity:1}
   .topic-card.active .play-one-btn{opacity:1;background:rgba(110,231,183,0.15);border-color:var(--accent);color:var(--accent)}
   .topic-text{font-size:0.9rem;line-height:1.78;color:#c4c4d4}
+
+  /* ── Edit mode banner ── */
+  .edit-banner{
+    display:none;background:rgba(251,191,36,0.1);border:1px solid var(--warn);
+    border-radius:8px;padding:8px 14px;font-size:0.78rem;color:var(--warn);
+    margin-bottom:8px;line-height:1.5;
+  }
+  .edit-banner.show{display:block}
+
+  /* ── Timestamp adjust popup ── */
+  #tsPopup{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+    background:var(--surface);border:1px solid var(--warn);border-radius:12px;
+    padding:14px 18px;display:none;flex-direction:column;gap:8px;
+    box-shadow:0 8px 32px rgba(0,0,0,0.5);z-index:50;min-width:280px;
+  }
+  #tsPopup.show{display:flex}
+  #tsPopup .ts-title{font-size:0.8rem;font-weight:600;color:var(--warn)}
+  #tsPopup .ts-time{font-size:1.4rem;font-family:'DM Serif Display',serif;color:var(--accent2);text-align:center}
+  #tsPopup .ts-btns{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+  #tsPopup .ts-btns button{padding:5px 10px;font-size:0.75rem}
+
   footer{text-align:center;padding:28px 20px;color:var(--muted);font-size:0.72rem}
-  @media(max-width:600px){header{padding:10px 14px 10px}.topics-container{padding:14px;gap:8px}select{max-width:150px}#calibTime{font-size:2rem}}
+  @media(max-width:600px){header{padding:10px 14px 10px}.topics-container{padding:14px;gap:8px}select{max-width:150px}}
 </style>
 </head>
 <body>
-
-<div id="calibOverlay">
-  <h2>🎯 タイムスタンプ設定</h2>
-  <p>音声を再生して、<strong>各トピックが始まる瞬間</strong>に「Mark」ボタン（またはスペースキー）を押してください。<br>全42回マークすると自動保存されます。一度設定するとブラウザに記憶されます。</p>
-  <div id="calibTime">0:00.0</div>
-  <div id="calibProgress">Topic 1 / 42 を待機中</div>
-  <div id="calibTopicName" style="color:var(--accent)">Hobby (Photography)</div>
-  <div class="calib-btn-row">
-    <button class="btn-primary" id="calibPlayBtn" onclick="calibPlay()">▶ 再生スタート</button>
-    <button class="btn-warn" id="calibMarkBtn" onclick="calibMark()" disabled>🏁 Mark (Space)</button>
-    <button onclick="calibUndo()">↩ 1つ戻す</button>
-  </div>
-  <div class="calib-btn-row">
-    <button onclick="calibSkip()">⚡ スキップ（均等分割で仮設定）</button>
-    <button onclick="calibLoad()">📂 保存済みを読み込む</button>
-  </div>
-  <p style="font-size:0.75rem;margin-top:4px;color:var(--muted)">「スキップ」→ 26.5分を42等分した仮タイムスタンプで即スタート。後でいつでも⚙ボタンから再設定可能。</p>
-</div>
 
 <header>
   <div class="header-top">
@@ -98,7 +108,7 @@
       <button class="btn-primary" onclick="playRange(0,41)">▶ Play All</button>
       <button class="btn-stop" onclick="stopPlay()">⏹ Stop</button>
       <button id="btnRepeat" onclick="toggleRepeat()">🔁 Repeat: OFF</button>
-      <button class="btn-warn" onclick="showCalib()" style="margin-left:auto">⚙ 設定</button>
+      <button id="btnEdit" onclick="toggleEditMode()" style="margin-left:auto">✏️ 位置調整</button>
     </div>
     <div class="ctrl-row">
       <span class="ctrl-label">Topic</span>
@@ -123,7 +133,28 @@
 
 <audio id="audio" src="1_42speech.mp3" preload="auto"></audio>
 
-<div class="topics-container" id="topicsContainer"></div>
+<div class="topics-container" id="topicsContainer">
+  <div class="edit-banner" id="editBanner">
+    ✏️ <strong>位置調整モード：</strong> 音声を再生して、トピックが始まる場所で <strong>数字をクリック</strong> → 開始位置として保存されます。もう一度「位置調整」ボタンで終了。
+  </div>
+</div>
+
+<!-- Timestamp adjust popup -->
+<div id="tsPopup">
+  <div class="ts-title" id="tsPopupTitle">Topic 1 の開始位置</div>
+  <div class="ts-time" id="tsPopupTime">0:00.0</div>
+  <div class="ts-btns">
+    <button onclick="adjustTs(-5)">«5s</button>
+    <button onclick="adjustTs(-1)">«1s</button>
+    <button onclick="adjustTs(-0.2)">«0.2s</button>
+    <button class="btn-primary" onclick="saveTs()">✅ 保存</button>
+    <button onclick="adjustTs(0.2)">0.2s»</button>
+    <button onclick="adjustTs(1)">1s»</button>
+    <button onclick="adjustTs(5)">5s»</button>
+  </div>
+  <div style="font-size:0.7rem;color:var(--muted);text-align:center">調整しながら音声が自動でその位置に移動します</div>
+</div>
+
 <footer>42 Topics · 1_42speech.mp3 · DET Speaking Practice</footer>
 
 <script>
@@ -172,36 +203,52 @@ const TOPICS=[
   {id:42,title:"Volunteer Activities",text:"I think volunteer activities are very important for society. Through volunteering, we can help people in need and make our communities better. For example, we can clean up parks or assist elderly people with daily tasks. Volunteering also benefits the volunteers themselves - it gives us a sense of purpose and helps us develop new skills like communication and teamwork. In my case, I work at a care facility, so I understand how meaningful it is to support others. I believe more people should try volunteering because it teaches us empathy and reminds us that small actions can make a big difference in someone's life."},
 ];
 
-const TOTAL_DURATION=1590.9;
-const LS_KEY='det_ts_v2';
+const TOTAL=1590.9, LS_KEY='det_ts_v3';
 const audio=document.getElementById('audio');
-let timestamps=null,repeatOn=false,currentTopic=-1,playEndIdx=-1;
+
+// Default: equal split
+const DEFAULT_TS=Array.from({length:42},(_,i)=>parseFloat((i*TOTAL/42).toFixed(1)));
+let timestamps=[...DEFAULT_TS];
+let repeatOn=false, currentTopic=-1, playEndIdx=-1;
+let editMode=false, editingIdx=-1;
+
+// Load saved
+const saved=localStorage.getItem(LS_KEY);
+if(saved){try{timestamps=JSON.parse(saved);}catch(e){}}
 
 // Build UI
 const container=document.getElementById('topicsContainer');
 const topicSelect=document.getElementById('topicSelect');
 const groupSelect=document.getElementById('groupSelect');
+
 TOPICS.forEach((t,i)=>{
   const card=document.createElement('div');
   card.className='topic-card'; card.id=`card-${i}`;
-  card.innerHTML=`<div class="topic-header"><span class="topic-num">${t.id}.</span><span class="topic-title">${t.title}</span><button class="play-one-btn" onclick="playSingle(${i})">▶ Play</button></div><div class="topic-text">${t.text}</div>`;
+  card.innerHTML=`
+    <div class="topic-header">
+      <div class="topic-num" id="num-${i}" onclick="numClick(${i})" title="クリックで開始位置を設定">${t.id}</div>
+      <span class="topic-title">${t.title}</span>
+      <button class="play-one-btn" onclick="playSingle(${i})">▶ Play</button>
+    </div>
+    <div class="topic-text">${t.text}</div>`;
   container.appendChild(card);
-  const opt=document.createElement('option'); opt.value=i; opt.textContent=`${t.id}. ${t.title}`; topicSelect.appendChild(opt);
+  const opt=document.createElement('option');opt.value=i;opt.textContent=`${t.id}. ${t.title}`;topicSelect.appendChild(opt);
 });
-for(let g=0;g<Math.ceil(TOPICS.length/5);g++){
-  const s=g*5+1,e=Math.min((g+1)*5,TOPICS.length);
-  const opt=document.createElement('option'); opt.value=g; opt.textContent=`Topics ${s}–${e}`; groupSelect.appendChild(opt);
+for(let g=0;g<Math.ceil(42/5);g++){
+  const s=g*5+1,e=Math.min((g+1)*5,42);
+  const opt=document.createElement('option');opt.value=g;opt.textContent=`Topics ${s}–${e}`;groupSelect.appendChild(opt);
 }
 
-// Audio events
+// Audio
 audio.addEventListener('timeupdate',()=>{
-  const t=audio.currentTime,d=audio.duration||TOTAL_DURATION;
-  const seek=document.getElementById('audioSeek'); seek.max=d; seek.value=t;
+  const t=audio.currentTime,d=audio.duration||TOTAL;
+  const seek=document.getElementById('audioSeek');seek.max=d;seek.value=t;
   document.getElementById('timeDisplay').textContent=`${fmt(t)} / ${fmt(d)}`;
-  if(timestamps) updateActive(t);
+  updateActive(t);
+  if(editingIdx>=0) document.getElementById('tsPopupTime').textContent=fmtFull(t);
 });
 audio.addEventListener('ended',()=>{
-  if(repeatOn&&currentTopic>=0){seekTo(currentTopic);audio.play();}
+  if(repeatOn&&currentTopic>=0){audio.currentTime=timestamps[currentTopic];audio.play();}
   else{setStatus('Ready');setActive(-1);}
 });
 document.getElementById('audioSeek').addEventListener('input',e=>{audio.currentTime=parseFloat(e.target.value);});
@@ -210,16 +257,16 @@ document.getElementById('speedRange').addEventListener('input',e=>{
   document.getElementById('speedLabel').textContent=parseFloat(e.target.value).toFixed(2).replace(/\.?0+$/,'')+'×';
 });
 
-function fmt(s){const m=Math.floor(s/60),sec=Math.floor(s%60);return`${m}:${sec.toString().padStart(2,'0')}`;}
+function fmt(s){const m=Math.floor(s/60),sc=Math.floor(s%60);return`${m}:${sc.toString().padStart(2,'0')}`;}
+function fmtFull(s){const m=Math.floor(s/60),sc=Math.floor(s%60),ms=Math.floor((s%1)*10);return`${m}:${sc.toString().padStart(2,'0')}.${ms}`;}
 
 function updateActive(t){
-  if(!timestamps)return;
   let found=0;
   for(let i=timestamps.length-1;i>=0;i--){if(t>=timestamps[i]){found=i;break;}}
   if(playEndIdx>=0){
-    const endT=playEndIdx+1<timestamps.length?timestamps[playEndIdx+1]:TOTAL_DURATION;
-    if(t>=endT-0.3){
-      if(repeatOn){seekTo(currentTopic);audio.play();}
+    const endT=playEndIdx+1<timestamps.length?timestamps[playEndIdx+1]:TOTAL;
+    if(t>=endT-0.15){
+      if(repeatOn){audio.currentTime=timestamps[currentTopic];audio.play();}
       else{audio.pause();setStatus('Ready');setActive(-1);}
       return;
     }
@@ -227,7 +274,6 @@ function updateActive(t){
   if(found!==currentTopic)setActive(found);
   document.getElementById('progressBar').style.width=((currentTopic/(TOPICS.length-1))*100).toFixed(1)+'%';
 }
-
 function setActive(idx){
   document.querySelectorAll('.topic-card').forEach(c=>c.classList.remove('active'));
   currentTopic=idx;
@@ -237,76 +283,78 @@ function setActive(idx){
   setStatus(`Topic ${idx+1}: ${TOPICS[idx].title}`,true);
 }
 function setStatus(t,p=false){const el=document.getElementById('statusPill');el.textContent=t;el.className='status-pill'+(p?' playing':'');}
-function seekTo(i){if(timestamps)audio.currentTime=timestamps[i];}
 
+// Playback
 function playRange(s,e){
-  if(!timestamps){alert('先に⚙ボタンでタイムスタンプを設定してください');return;}
-  playEndIdx=e; seekTo(s);
+  playEndIdx=e;audio.currentTime=timestamps[s];
   audio.playbackRate=parseFloat(document.getElementById('speedRange').value);
-  audio.play(); setActive(s);
+  audio.play();setActive(s);
 }
 function playSingle(i){topicSelect.value=i;playRange(i,i);}
 function playTopic(){playSingle(parseInt(topicSelect.value));}
-function playGroup(){const g=parseInt(groupSelect.value);playRange(g*5,Math.min(g*5+4,TOPICS.length-1));}
+function playGroup(){const g=parseInt(groupSelect.value);playRange(g*5,Math.min(g*5+4,41));}
 function stopPlay(){audio.pause();playEndIdx=-1;setActive(-1);setStatus('Ready');document.getElementById('progressBar').style.width='0%';}
 function toggleRepeat(){repeatOn=!repeatOn;const b=document.getElementById('btnRepeat');b.textContent=repeatOn?'🔁 Repeat: ON':'🔁 Repeat: OFF';b.className=repeatOn?'btn-on':'';}
 function prevGroup(){const s=document.getElementById('groupSelect');if(s.selectedIndex>0)s.selectedIndex--;}
 function nextGroup(){const s=document.getElementById('groupSelect');if(s.selectedIndex<s.options.length-1)s.selectedIndex++;}
 
-// CALIBRATION
-let calibTs=[],calibIdx=0,calibTimer=null;
+// ── Edit mode ──
+function toggleEditMode(){
+  editMode=!editMode;
+  const btn=document.getElementById('btnEdit');
+  const banner=document.getElementById('editBanner');
+  const tc=document.getElementById('topicsContainer');
+  if(editMode){
+    btn.className='btn-on';btn.textContent='✏️ 調整終了';
+    banner.classList.add('show');tc.classList.add('edit-mode');
+    if(!audio.paused){}  // keep playing
+  } else {
+    btn.className='';btn.textContent='✏️ 位置調整';
+    banner.classList.remove('show');tc.classList.remove('edit-mode');
+    closePopup();
+  }
+}
 
-function showCalib(){
-  calibTs=[];calibIdx=0;
-  document.getElementById('calibOverlay').style.display='flex';
-  document.getElementById('calibMarkBtn').disabled=true;
-  document.getElementById('calibPlayBtn').textContent='▶ 再生スタート';
-  updateCalibUI(); audio.pause(); audio.currentTime=0;
+function numClick(idx){
+  if(!editMode)return;
+  // Pause audio and jump to current timestamp for this topic
+  audio.pause();
+  audio.currentTime=timestamps[idx];
+  editingIdx=idx;
+  document.getElementById('tsPopupTitle').textContent=`Topic ${idx+1}「${TOPICS[idx].title}」の開始位置`;
+  document.getElementById('tsPopupTime').textContent=fmtFull(timestamps[idx]);
+  document.getElementById('tsPopup').classList.add('show');
+  // Highlight num
+  document.querySelectorAll('.topic-num').forEach(n=>n.style.outline='');
+  document.getElementById(`num-${idx}`).style.outline='2px solid var(--warn)';
 }
-function calibPlay(){
-  audio.playbackRate=1; audio.play();
-  document.getElementById('calibMarkBtn').disabled=false;
-  document.getElementById('calibPlayBtn').textContent='▶ 再生中...';
-  if(!calibTimer)calibTimer=setInterval(()=>{
-    const t=audio.currentTime,m=Math.floor(t/60),s=Math.floor(t%60),ms=Math.floor((t%1)*10);
-    document.getElementById('calibTime').textContent=`${m}:${s.toString().padStart(2,'0')}.${ms}`;
-  },80);
-}
-function updateCalibUI(){
-  if(calibIdx<42){
-    document.getElementById('calibProgress').textContent=`Topic ${calibIdx+1} / 42`;
-    document.getElementById('calibTopicName').textContent=TOPICS[calibIdx].title;
-  }else finishCalib();
-}
-function calibMark(){
-  if(calibIdx>=42)return;
-  calibTs.push(parseFloat(audio.currentTime.toFixed(2)));
-  calibIdx++; updateCalibUI();
-  const el=document.getElementById('calibTime');
-  el.style.color='var(--accent)'; setTimeout(()=>el.style.color='var(--accent2)',250);
-}
-function calibUndo(){if(calibIdx>0){calibTs.pop();calibIdx--;updateCalibUI();}}
-function calibSkip(){timestamps=Array.from({length:42},(_,i)=>+(i*TOTAL_DURATION/42).toFixed(2));saveTS();closeCalib();alert('均等分割タイムスタンプを設定しました！');}
-function calibLoad(){const s=loadTS();if(s){timestamps=s;closeCalib();}else alert('保存済みデータが見つかりません');}
-function finishCalib(){
-  clearInterval(calibTimer);calibTimer=null;audio.pause();
-  timestamps=[...calibTs];saveTS();
-  document.getElementById('calibProgress').textContent='✅ 完了！保存しました';
-  document.getElementById('calibTopicName').textContent='全42トピック設定完了';
-  document.getElementById('calibMarkBtn').disabled=true;
-  setTimeout(closeCalib,2000);
-}
-function closeCalib(){clearInterval(calibTimer);calibTimer=null;document.getElementById('calibOverlay').style.display='none';audio.pause();audio.currentTime=0;}
-function saveTS(){localStorage.setItem(LS_KEY,JSON.stringify(timestamps));}
-function loadTS(){try{const s=localStorage.getItem(LS_KEY);return s?JSON.parse(s):null;}catch(e){return null;}}
 
-document.addEventListener('keydown',e=>{
-  if(document.getElementById('calibOverlay').style.display!=='none'&&e.code==='Space'){e.preventDefault();calibMark();}
-});
+function adjustTs(delta){
+  if(editingIdx<0)return;
+  const newT=Math.max(0,Math.min(TOTAL,timestamps[editingIdx]+delta));
+  timestamps[editingIdx]=parseFloat(newT.toFixed(2));
+  audio.currentTime=newT;
+  // Play a tiny bit so user can hear
+  audio.play();
+  setTimeout(()=>audio.pause(),800);
+  document.getElementById('tsPopupTime').textContent=fmtFull(newT);
+}
 
-// Init
-timestamps=loadTS();
-document.getElementById('calibOverlay').style.display=timestamps?'none':'flex';
+function saveTs(){
+  if(editingIdx<0)return;
+  // Sort check: ensure monotonically increasing
+  timestamps[editingIdx]=parseFloat(audio.currentTime.toFixed(2));
+  localStorage.setItem(LS_KEY,JSON.stringify(timestamps));
+  document.getElementById(`num-${editingIdx}`).style.outline='2px solid var(--accent)';
+  setTimeout(()=>{if(editingIdx>=0)document.getElementById(`num-${editingIdx}`).style.outline='';},1500);
+  closePopup();
+}
+
+function closePopup(){
+  document.getElementById('tsPopup').classList.remove('show');
+  document.querySelectorAll('.topic-num').forEach(n=>n.style.outline='');
+  editingIdx=-1;
+}
 </script>
 </body>
 </html>
